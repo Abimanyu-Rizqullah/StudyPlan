@@ -8,7 +8,7 @@ Membangun Beranda sesuai Figma `1:626`: sapaan + aksi header, widget gamifikasi,
 ## Tugas
 
 ### Header & Aksi
-- [ ] **[UI]** `GreetingHeader`: "Selamat pagi, Abimanyu" + "Siap menaklukkan hari ini?" (waktu memengaruhi sapaan: pagi/siang/malam), tombol Notifikasi (lonceng), **Theme Toggle** (light/dark, sinkron `settingsStore`), avatar profil dengan badge online.
+- [ ] **[UI]** `GreetingHeader`: "Selamat pagi" + "Siap menaklukkan hari ini?" (waktu memengaruhi sapaan: pagi/siang/malam), tombol Notifikasi (lonceng), **Theme Toggle** (light/dark, sinkron `settingsStore`), avatar profil dengan badge online.
 - [ ] **[Logic]** Tombol notifikasi → daftar/stack notifikasi lokal (placeholder menuju Phase 9; tampilkan empty state).
 
 ### Widget Gamifikasi (F-10 UI)

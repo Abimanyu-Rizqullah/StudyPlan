@@ -8,7 +8,7 @@ Membangun halaman Profil beserta 5 sub-layar pengaturan sesuai Figma `1:1513` da
 ## Tugas
 
 ### Profile & Settings (`/profile`)
-- [ ] **[UI]** `StudentInfoCard`: avatar dengan badge verifikasi, Nama, "NIM: 25050530039 • Semester 3", Prodi, tombol edit profil (modal: nama, NIM, semester, prodi, foto dari perangkat).
+- [ ] **[UI]** `StudentInfoCard`: avatar dengan badge verifikasi, Nama, "NIM: 2405xxxxxxx • Semester 3", Prodi, tombol edit profil (modal: nama, NIM, semester, prodi, foto dari perangkat).
 - [ ] **[UI]** `SettingsGroup` 6 item sesuai Figma: (1) **Akun & Keamanan** — "Email, kata sandi, dan NIM"; (2) **Notifikasi & Alarm**; (3) **Integrasi Aplikasi** — "Akun kampus terhubung" + badge aktif "Google Classroom - Terhubung"; (4) **Preferensi Tampilan** (tema); (5) **Preferensi Belajar & Fokus**; (6) **Bantuan & Dukungan** — "FAQ, Komunitas Mahasiswa, Kontak".
 - [ ] **[UI]** Bagian bawah: tombol **Keluar** (destructive, konfirmasi) + "Versi & Atribusi Mahasiswa".
 

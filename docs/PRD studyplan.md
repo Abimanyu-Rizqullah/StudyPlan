@@ -3,7 +3,7 @@
 **Versi Dokumen:** 1.0  
 **Tanggal:** 1 Desember 2026  
 **Disusun Oleh:** Senior Product Manager  
-**Referensi Sumber:** Laporan Riset & Prototipe UI/UX StudyPlan (Abimanyu Rizqullah, UNY)  
+**Referensi Sumber:** Laporan Riset & Prototipe UI/UX StudyPlan (penulis: mahasiswa)  
 **Tautan Prototipe Figma:** [Prototyping StudyPlan](https://tinyurl.com/Prototyping-StudyPlan)  
 
 ---
