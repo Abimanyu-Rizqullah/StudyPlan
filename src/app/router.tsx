@@ -107,7 +107,8 @@ function OnboardingRoute({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
   {
     path: '/',
     element: <Layout />,
@@ -393,4 +394,11 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+  ],
+  {
+    // Base path router = base path build (Vite). Di GitHub Pages berisi
+    // '/StudyPlan/' agar route tidak salah tangkap oleh catch-all 404.
+    // Di lokal/host root nilainya '/' yang dinormalkan menjadi tanpa basename.
+    basename: import.meta.env.BASE_URL,
+  },
+)
