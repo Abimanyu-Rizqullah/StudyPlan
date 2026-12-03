@@ -219,7 +219,7 @@ export function FocusSessionScreen() {
   const hasSummary = summary !== null
 
   return (
-    <div className="dark flex flex-col min-h-full bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div className="flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
       {/* Header: Kerja Mendalam + toggle suara */}
       <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 pt-4 pb-4 flex items-center gap-2">
         <Button variant="ghost" size="icon" onClick={handleExitRequest} aria-label={COPY.focus.exit}>
@@ -243,7 +243,7 @@ export function FocusSessionScreen() {
         </Button>
       </div>
 
-      <div className="screen-scroll">
+      <div className="screen-scroll pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         {loadFailed ? (
           <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
         ) : !loading && tasks.length === 0 ? (
