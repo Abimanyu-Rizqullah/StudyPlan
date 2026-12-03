@@ -1,0 +1,48 @@
+/* Design token StudyPlan — sumber tunggal warna & tema.
+   Nilai mengikuti PRD/Figma (light) dan palet dark yang sudah diverifikasi kontras. */
+@layer base {
+  :root {
+    --app-primary: #2563eb;
+    --app-text: #1a1b26;
+    --app-surface: #ffffff;
+    --app-bg: #f8f9ff;
+    --app-success: #10b981;
+    --app-warning: #f59e0b;
+    --app-danger: #ef4444;
+    --app-danger-solid: #dc2626;
+    --app-primary-container: #e0e7ff;
+
+    /* Varian teks di atas latar tint (chip/badge) agar kontras >= 4.5:1. */
+    --app-primary-text: #1d4ed8;
+    --app-success-text: #047857;
+    --app-warning-text: #b45309;
+    --app-danger-text: #b91c1c;
+
+    /* Alias untuk pemakaian langsung `var(--color-*)` di komponen. */
+    --color-primary: var(--app-primary);
+    --color-text: var(--app-text);
+    --color-surface: var(--app-surface);
+    --color-bg: var(--app-bg);
+    --color-success: var(--app-success);
+    --color-warning: var(--app-warning);
+    --color-danger: var(--app-danger);
+    --color-primary-container: var(--app-primary-container);
+  }
+
+  .dark {
+    --app-primary: #3b82f6;
+    --app-text: #f3f4f6;
+    --app-surface: #1a1b26;
+    --app-bg: #0f1017;
+    --app-success: #34d399;
+    --app-warning: #fbbf24;
+    --app-danger: #f87171;
+    --app-danger-solid: #b91c1c;
+    --app-primary-container: #1e3a5f;
+
+    --app-primary-text: #93c5fd;
+    --app-success-text: #34d399;
+    --app-warning-text: #fbbf24;
+    --app-danger-text: #f87171;
+  }
+}
