@@ -9,9 +9,11 @@ import App from './App.tsx'
 import { ThemeProvider } from './state/themeStore'
 
 // Register Service Worker (production/PWA use)
+// Path relatif terhadap base agar tetap benar saat dilayani dari sub-path
+// (mis. https://<user>.github.io/StudyPlan/).
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       // SW registration failed silently
     })
   })

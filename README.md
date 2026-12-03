@@ -16,6 +16,7 @@ npm run dev
 |---|---|
 | `npm run dev` | Server pengembangan (Vite) |
 | `npm run build` | Typecheck + build produksi |
+| `npm run build:pages` | Build + buat `dist/404.html` (SPA fallback, wajib untuk GitHub Pages) |
 | `npm run preview` | Melayani hasil build (PWA/service worker aktif) |
 | `npm run typecheck` | Cek TypeScript saja |
 | `npm run lint` | Lint dengan oxlint |
@@ -52,3 +53,23 @@ tests/          Rencana unit (Vitest) & E2E (Playwright) — belum dipasang
 - Kata sandi lokal disimpan sebagai hash SHA-256 (bukan plaintext) — ini simulasi karena belum ada backend.
 - Google Sign-In memakai Google Identity Services. Tanpa `VITE_GOOGLE_CLIENT_ID`, tombol Google menawarkan **mode lokal**.
 - Regenerasi ikon PWA: `node scripts/generate-icons.mjs` (membutuhkan `sharp`).
+
+## Deploy
+
+Deploy otomatis ke **GitHub Pages** sudah dikonfigurasi via `.github/workflows/deploy.yml`
+(typecheck → lint → build → deploy) setiap push ke `main`.
+
+```bash
+# Sekali saja setelah repo dibuat: aktifkan GitHub Pages
+gh api -X POST repos/Abimanyu-Rizqullah/StudyPlan/pages -f 'build_type=workflow'
+# atau manual: Settings repo → Pages → Source = "GitHub Actions"
+```
+
+Base path aset otomatis:
+- lokal / host root (Vercel, Netlify) → `/`
+- GitHub Actions → `/StudyPlan/` (sesuai nama repo)
+
+URL hasil deploy: `https://<username>.github.io/StudyPlan/`
+
+> `dist/404.html` dibuat otomatis oleh `npm run make:404` agar deep-link
+> (mis. `/StudyPlan/tasks/123` yang di-refresh) tetap dirender oleh SPA router.

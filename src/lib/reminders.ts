@@ -129,7 +129,7 @@ export function buildInAppNotifications(tasks: Task[]): InAppNotification[] {
         id: `overdue-${task.id}`,
         title: 'Tenggat lewat',
         body: `${task.title} sudah melewati tenggat.`,
-        url: `/tasks/${task.id}`,
+        url: `tasks/${task.id}`,
         level: 'overdue',
         taskId: task.id,
       })
@@ -147,7 +147,7 @@ export function buildInAppNotifications(tasks: Task[]): InAppNotification[] {
         id: `reminder-${level}-${task.id}`,
         title: `${REMINDER_LABELS[level]}: ${task.title}`,
         body: REMINDER_BODIES[level],
-        url: `/tasks/${task.id}`,
+        url: `tasks/${task.id}`,
         level,
         taskId: task.id,
       })
@@ -158,7 +158,7 @@ export function buildInAppNotifications(tasks: Task[]): InAppNotification[] {
         id: `conflict-${task.id}`,
         title: 'Konflik data',
         body: `"${task.title}" diedit manual setelah berubah dari sumber eksternal. Perubahan manual dipertahankan sampai sinkronisasi berikutnya.`,
-        url: `/tasks/${task.id}`,
+        url: `tasks/${task.id}`,
         level: 'conflict',
         taskId: task.id,
       })

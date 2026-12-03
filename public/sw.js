@@ -1,13 +1,18 @@
 // Service Worker for StudyPlan PWA
 const CACHE_NAME = 'studyplan-v5'
+
+// Path ditulis relatif terhadap scope service worker (mis. /StudyPlan/ saat
+// di-host di GitHub Pages) agar aset tetap ketemu walau dilayani dari sub-path.
+const assetUrl = (path) => new URL(path, self.registration.scope).href
+
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/maskable-192.png',
-  '/icons/maskable-512.png',
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/maskable-192.png',
+  'icons/maskable-512.png',
 ]
 
 // Install event - cache static assets
@@ -49,10 +54,10 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request)
         .then((networkResponse) => {
           const responseToCache = networkResponse.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', responseToCache))
+          caches.open(CACHE_NAME).then((cache) => cache.put('index.html', responseToCache))
           return networkResponse
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('index.html')))
     )
     return
   }
@@ -86,12 +91,12 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       self.registration.showNotification(data.title || 'Waktunya mulai', {
         body: data.body || 'Waktunya memulai sesi belajar',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-72.png',
+        icon: 'icons/icon-192.png',
+        badge: 'icons/icon-72.png',
         tag: 'studyplan-alarm',
         requireInteraction: true,
         vibrate: [400, 200, 400],
-        data: { url: data.url || '/alarm' },
+        data: { url: data.url || assetUrl('alarm') },
       })
     )
     return
@@ -104,10 +109,10 @@ self.addEventListener('message', (event) => {
     event.waitUntil(
       self.registration.showNotification(data.title || 'Pengingat tenggat', {
         body: data.body || '',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-72.png',
+        icon: 'icons/icon-192.png',
+        badge: 'icons/icon-72.png',
         tag,
-        data: { url: data.url || '/tasks' },
+        data: { url: data.url || assetUrl('tasks') },
         actions: [
           { action: 'open', title: 'Lihat' },
           { action: 'dismiss', title: 'Tutup' },
@@ -150,10 +155,10 @@ self.addEventListener('push', (event) => {
 
   const options = {
     body: data.body || data.message || 'Notifikasi baru dari StudyPlan',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-72.png',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-72.png',
     vibrate: data.vibrate || [200, 100, 200],
-    data: Object.assign({}, data.data || {}, { url: data.url || data.data?.url || '/' }),
+    data: Object.assign({}, data.data || {}, { url: data.url || data.data?.url || assetUrl('./') }),
     actions: data.actions || [
       { action: 'open', title: 'Buka' },
       { action: 'dismiss', title: 'Tutup' }
@@ -186,9 +191,13 @@ self.addEventListener('notificationclick', (event) => {
     return
   }
 
-  // Alarm akademik selalu membuka layar /alarm; pengingat tenggat membuka
-  // detail tugas sesuai url yang dikirim klien.
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/alarm'
+  // Alarm akademik selalu membuka layar alarm; pengingat tenggat membuka
+  // detail tugas sesuai url yang dikirim klien. URL relatif di-resolve
+  // terhadap scope service worker agar benar pada sub-path deployment.
+  const requestedUrl = (event.notification.data && event.notification.data.url) || 'alarm'
+  const targetUrl = /^https?:\/\//i.test(requestedUrl)
+    ? requestedUrl
+    : assetUrl(requestedUrl)
 
   event.waitUntil(
     Promise.all([

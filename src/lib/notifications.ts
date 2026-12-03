@@ -18,6 +18,14 @@ declare global {
   }
 }
 
+/**
+ * URL absolut ikon relatif terhadap base aplikasi, agar notifikasi fallback
+ * (Notification API tanpa service worker) tetap menampilkan ikon yang benar
+ * walau aplikasi dilayani dari sub-path (mis. /StudyPlan/ di GitHub Pages).
+ */
+const iconUrl = (relativePath: string): string =>
+  new URL(relativePath, window.location.origin + import.meta.env.BASE_URL).href
+
 export function getNotificationPermission(): NotificationPermissionState {
   if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported'
   return Notification.permission as NotificationPermissionState
@@ -50,8 +58,8 @@ export async function showAlarmNotification(title: string, body: string): Promis
   try {
     new Notification(title, {
       body,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-72.png',
+      icon: iconUrl('icons/icon-192.png'),
+      badge: iconUrl('icons/icon-72.png'),
       tag: 'studyplan-alarm',
     })
   } catch {
@@ -89,7 +97,12 @@ export async function showReminderNotification(
   }
 
   try {
-    new Notification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/icon-72.png', tag })
+    new Notification(title, {
+      body,
+      icon: iconUrl('icons/icon-192.png'),
+      badge: iconUrl('icons/icon-72.png'),
+      tag,
+    })
   } catch {
     // beberapa browser mewajibkan service worker — diabaikan
   }
