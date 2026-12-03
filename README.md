@@ -73,3 +73,12 @@ URL hasil deploy: `https://<username>.github.io/StudyPlan/`
 
 > `dist/404.html` dibuat otomatis oleh `npm run make:404` agar deep-link
 > (mis. `/StudyPlan/tasks/123` yang di-refresh) tetap dirender oleh SPA router.
+>
+> Uji build versi GitHub Pages secara lokal:
+> ```bash
+> npm run build:pages
+> npx vite preview --base /StudyPlan/   # serve persis seperti Pages
+> ```
+
+**Catatan PWA:** setiap rilis, naikkan `CACHE_NAME` di `public/sw.js` agar
+service worker perangkat lama membersihkan cache lama dan memuat aset baru.
