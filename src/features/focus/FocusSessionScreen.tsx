@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Button, Card, EmptyState } from '../../components/ui'
+import { Button, Card, EmptyState, LoadError } from '../../components/ui'
 import AppBlockerCard from './components/AppBlockerCard'
 import ExitFocusDialog from './components/ExitFocusDialog'
 import PomodoroRing from './components/PomodoroRing'
@@ -51,6 +51,8 @@ export function FocusSessionScreen() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [coursesMap, setCoursesMap] = useState<Record<string, Course>>({})
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
   const [showExitDialog, setShowExitDialog] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -58,36 +60,49 @@ export function FocusSessionScreen() {
 
   useEffect(() => {
     let active = true
-    void Promise.all([taskRepo.getAll(), courseRepo.getAll()]).then(([allTasks, allCourses]) => {
-      if (!active) return
-      const map: Record<string, Course> = {}
-      for (const course of allCourses) map[course.id] = course
-      setCoursesMap(map)
-      setTasks(allTasks)
 
-      if (allTasks.length > 0) {
-        if (targetTaskId) {
-          const matched = allTasks.find((task) => task.id === targetTaskId)
-          if (matched) {
-            setSelectedTask(matched)
-            store.setState({ taskId: matched.id })
+    const load = async () => {
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const [allTasks, allCourses] = await Promise.all([taskRepo.getAll(), courseRepo.getAll()])
+        if (!active) return
+        const map: Record<string, Course> = {}
+        for (const course of allCourses) map[course.id] = course
+        setCoursesMap(map)
+        setTasks(allTasks)
+
+        if (allTasks.length > 0) {
+          if (targetTaskId) {
+            const matched = allTasks.find((task) => task.id === targetTaskId)
+            if (matched) {
+              setSelectedTask(matched)
+              store.setState({ taskId: matched.id })
+            } else {
+              showToast({ type: 'warning', title: 'Tugas tidak ditemukan, pilih tugas lain' })
+              setSelectedTask(allTasks[0])
+              store.setState({ taskId: allTasks[0].id })
+            }
           } else {
-            showToast({ type: 'warning', title: 'Tugas tidak ditemukan, pilih tugas lain' })
             setSelectedTask(allTasks[0])
             store.setState({ taskId: allTasks[0].id })
           }
-        } else {
-          setSelectedTask(allTasks[0])
-          store.setState({ taskId: allTasks[0].id })
         }
+      } catch (error) {
+        if (!active) return
+        console.error('[StudyPlan] Gagal memuat data sesi fokus.', error)
+        setLoadFailed(true)
+      } finally {
+        if (active) setLoading(false)
       }
-      setLoading(false)
-    })
+    }
+
+    void load()
     return () => {
       active = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetTaskId, showToast])
+  }, [targetTaskId, showToast, reloadKey])
 
   // Tutup sesi `running` yang basi dari sesi aplikasi sebelumnya.
   useEffect(() => {
@@ -204,7 +219,7 @@ export function FocusSessionScreen() {
   const hasSummary = summary !== null
 
   return (
-    <div className="dark flex flex-col min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div className="dark flex flex-col min-h-full bg-[var(--color-bg)] text-[var(--color-text)]">
       {/* Header: Kerja Mendalam + toggle suara */}
       <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 py-3 safe-top flex items-center gap-2">
         <Button variant="ghost" size="icon" onClick={handleExitRequest} aria-label={COPY.focus.exit}>
@@ -229,7 +244,9 @@ export function FocusSessionScreen() {
       </div>
 
       <div className="screen-scroll">
-        {!loading && tasks.length === 0 ? (
+        {loadFailed ? (
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
+        ) : !loading && tasks.length === 0 ? (
           <EmptyState
             icon={<Play className="w-10 h-10" />}
             title={COPY.task.emptyTitle}

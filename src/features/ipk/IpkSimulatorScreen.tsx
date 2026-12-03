@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Input, Select, useToast } from '../../components/ui'
+import { Button, Card, Input, LoadError, Select, useToast } from '../../components/ui'
 import { ScreenHeader } from '../../components/layout'
 import { ipkRepo } from '../../data/repositories'
 import {
@@ -61,25 +61,40 @@ export function IpkSimulatorScreen() {
   const [currentId, setCurrentId] = useState<string | null>(null)
   const [draft, setDraft] = useState<IpkSimulation | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    void ipkRepo.getAll().then((list) => {
-      if (cancelled) return
-      setSimulations(list)
-      const latest = list[0]
-      if (latest) {
-        setCurrentId(latest.id)
-        setDraft({ ...latest, items: latest.items.map((item) => ({ ...item })) })
+
+    const load = async () => {
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const list = await ipkRepo.getAll()
+        if (cancelled) return
+        setSimulations(list)
+        const latest = list[0]
+        if (latest) {
+          setCurrentId(latest.id)
+          setDraft({ ...latest, items: latest.items.map((item) => ({ ...item })) })
+        }
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat simulasi IPK.', error)
+        setLoadFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-      setLoading(false)
-    })
+    }
+
+    void load()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const summary = useMemo(
     () => (draft ? summarizeSimulation(draft.items) : null),
@@ -225,7 +240,7 @@ export function IpkSimulatorScreen() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-full flex-col">
         <ScreenHeader title="Simulator IPK" subtitle="Memuat simulasi..." showBack />
         <div className="screen-scroll">
           <Card>
@@ -243,8 +258,19 @@ export function IpkSimulatorScreen() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div className="flex min-h-full flex-col">
+        <ScreenHeader title="Simulator IPK" subtitle="Gagal memuat simulasi" showBack />
+        <div className="screen-scroll">
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader
         title="Simulator IPK & RPS"
         subtitle="Prediksi IPK berbasis SKS dan bobot penilaian"

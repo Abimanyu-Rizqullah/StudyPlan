@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './app/router'
+import { AppErrorBoundary } from './app/ErrorBoundary'
 import { useAuthStore } from './state'
 
 function App() {
@@ -10,7 +11,11 @@ function App() {
     void checkSession()
   }, [checkSession])
 
-  return <RouterProvider router={router} />
+  return (
+    <AppErrorBoundary>
+      <RouterProvider router={router} />
+    </AppErrorBoundary>
+  )
 }
 
 export default App

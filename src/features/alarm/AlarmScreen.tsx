@@ -166,7 +166,7 @@ export function AlarmScreen() {
   const targetBlocks = settings?.cycles ?? 4
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] flex flex-col">
+    <div className="min-h-full bg-[var(--color-bg)] text-[var(--color-text)] flex flex-col">
       <div className="p-4 flex items-center justify-between safe-top">
         <span className="flex items-center gap-2">
           <span className="px-3 py-1 bg-primary/10 text-primary-strong text-xs rounded-chip font-medium flex items-center gap-1">

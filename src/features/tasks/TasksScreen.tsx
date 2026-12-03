@@ -6,6 +6,7 @@ import {
   Chip,
   EmptyState,
   Input,
+  LoadError,
   Modal,
   ProgressBar,
   Skeleton,
@@ -62,6 +63,8 @@ export function TasksScreen() {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<TaskFilter>('all')
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -69,21 +72,30 @@ export function TasksScreen() {
     let cancelled = false
 
     const load = async () => {
-      const [allTasks, courses] = await Promise.all([taskRepo.getAll(), courseRepo.getAll()])
-      if (cancelled) return
-      const subtaskProgress = await subtaskRepo.getProgressByTaskIds(allTasks.map((task) => task.id))
-      if (cancelled) return
-      setCourseNames(Object.fromEntries(courses.map((course) => [course.id, course.name])))
-      setTasks(allTasks)
-      setProgress(subtaskProgress)
-      setLoading(false)
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const [allTasks, courses] = await Promise.all([taskRepo.getAll(), courseRepo.getAll()])
+        if (cancelled) return
+        const subtaskProgress = await subtaskRepo.getProgressByTaskIds(allTasks.map((task) => task.id))
+        if (cancelled) return
+        setCourseNames(Object.fromEntries(courses.map((course) => [course.id, course.name])))
+        setTasks(allTasks)
+        setProgress(subtaskProgress)
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat daftar tugas.', error)
+        setLoadFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
     }
 
     void load()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const loadTasks = async () => {
     const [allTasks, courses] = await Promise.all([taskRepo.getAll(), courseRepo.getAll()])
@@ -210,7 +222,7 @@ export function TasksScreen() {
 
   if (loading) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-full">
         <ScreenHeader title="Tugas Saya" subtitle="Memuat tugas..." />
         <div className="screen-scroll">
           <Skeleton className="h-11 w-full rounded-btn" />
@@ -228,8 +240,19 @@ export function TasksScreen() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div className="flex flex-col min-h-full">
+        <ScreenHeader title="Tugas Saya" subtitle="Gagal memuat tugas" />
+        <div className="screen-scroll">
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <ScreenHeader
         title="Tugas Saya"
         subtitle={`${filteredTasks.length} tugas`}

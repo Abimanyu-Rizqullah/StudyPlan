@@ -62,12 +62,20 @@
 }
 
 @layer components {
-  .screen-scroll {
-    /* Momentum scroll rapi di perangkat sentuh + penanda scrollbar tipis. */
+  /* Satu-satunya kontainer scroll aplikasi.
+     Tinggi shell dikunci di MobileShell (`h-dvh`) dan `main` diberi
+     `min-h-0`, sehingga yang menggulung adalah shell — bukan dokumen/jendela
+     browser. Tanpa kombinasi itu `overflow-y-auto` di sini tidak pernah aktif
+     karena elemennya ikut setinggi konten. */
+  #app-scroll {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
-    @apply flex-1 overflow-y-auto px-4 pt-5 pb-24 space-y-5;
+  }
+
+  .screen-scroll {
+    /* Area isi layar: hanya pengatur spasi. Scroll ditangani oleh #app-scroll. */
+    @apply flex-1 min-h-0 px-4 pt-5 pb-24 space-y-5;
   }
 
   .btn-primary {

@@ -62,11 +62,18 @@ export function TodayScheduleHeroCard() {
   // Muat kelas terdekat berikutnya saat komponen dimuat.
   useEffect(() => {
     let cancelled = false
-    findNextCourse(new Date()).then((result) => {
-      if (cancelled) return
-      setNext(result)
-      setLoading(false)
-    })
+    findNextCourse(new Date())
+      .then((result) => {
+        if (cancelled) return
+        setNext(result)
+      })
+      .catch((error) => {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat jadwal terdekat.', error)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
     return () => {
       cancelled = true
     }

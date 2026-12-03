@@ -73,6 +73,10 @@ export const useSettingsStore = create<SettingsState>()(
             applyTheme(settings.theme)
             set({ settings, effectiveTheme: getEffectiveTheme(settings.theme) })
           }
+        } catch (error) {
+          // Setelan dari localStorage (persist) tetap dipakai agar UI tidak
+          // macet; kesalahan database sudah ditangani di lapisan data.
+          console.error('[StudyPlan] Gagal memuat setelan.', error)
         } finally {
           set({ isLoading: false })
         }

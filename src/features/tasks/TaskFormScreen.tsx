@@ -174,12 +174,20 @@ export function TaskFormScreen() {
     let cancelled = false
 
     const init = async () => {
-      if (isEditing) {
-        await Promise.all([loadTask(), loadCourses()])
+      try {
+        if (isEditing) {
+          await Promise.all([loadTask(), loadCourses()])
+          return
+        }
+        await loadCourses()
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat formulir tugas.', error)
+        toast.error('Gagal memuat data tugas', 'Kembali ke daftar tugas lalu coba lagi.')
+        if (isEditing) navigate('/tasks')
+      } finally {
         if (!cancelled) setLoading(false)
-        return
       }
-      await loadCourses()
     }
 
     void init()
@@ -502,7 +510,7 @@ export function TaskFormScreen() {
 
   if (loading) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-full">
         <ScreenHeader title="Edit Tugas" subtitle="Memuat tugas..." showBack />
         <div className="screen-scroll">
           <Card>
@@ -534,7 +542,7 @@ export function TaskFormScreen() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <ScreenHeader
         title={isEditing ? 'Edit Tugas' : 'Buat Tugas Baru'}
         subtitle="Alur Tugas"

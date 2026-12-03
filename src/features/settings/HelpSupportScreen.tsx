@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Card, Button } from '../../components/ui'
+import { Card, Button, Modal, useToast } from '../../components/ui'
 import { ScreenHeader } from '../../components/layout'
 import { useSettingsStore } from '../../state'
-import { MessageCircle, Mail, ArrowLeft, ChevronRight } from 'lucide-react'
+import { resetLocalDatabase } from '../../data/dbRecovery'
+import { MessageCircle, Mail, ArrowLeft, ChevronRight, Trash2 } from 'lucide-react'
 
 const faqs = [
   {
@@ -46,7 +47,10 @@ const faqs = [
 
 export function HelpSupportScreen() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [resetOpen, setResetOpen] = useState(false)
+  const [resetting, setResetting] = useState(false)
   const { updateSettings } = useSettingsStore()
 
   const handleRestartOnboarding = async () => {
@@ -54,12 +58,25 @@ export function HelpSupportScreen() {
     navigate('/onboarding')
   }
 
+  const handleResetLocalData = async () => {
+    setResetting(true)
+    try {
+      await resetLocalDatabase()
+      // Muat ulang total agar state di memori (sesi login, setelan) ikut bersih.
+      window.location.reload()
+    } catch (error) {
+      console.error('[StudyPlan] Gagal mereset data lokal.', error)
+      toast.error('Gagal mereset data', 'Tutup tab StudyPlan lain lalu coba lagi.')
+      setResetting(false)
+    }
+  }
+
   const handleContactSupport = () => {
     window.location.href = 'mailto:support@studyplan.app?subject=Bantuan%20StudyPlan'
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <ScreenHeader title="Bantuan & Dukungan" subtitle="FAQ, Komunitas, Kontak" showBack />
 
       <div className="screen-scroll">
@@ -81,6 +98,16 @@ export function HelpSupportScreen() {
             >
               <MessageCircle className="w-6 h-6" aria-hidden="true" />
               <span className="text-sm">Hubungi Dukungan</span>
+            </Button>
+          </div>
+          <div className="mt-3">
+            <Button
+              variant="destructive"
+              className="w-full gap-2"
+              onClick={() => setResetOpen(true)}
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              Reset Data Lokal
             </Button>
           </div>
         </Card>
@@ -171,6 +198,44 @@ export function HelpSupportScreen() {
           </p>
         </Card>
       </div>
+
+      <Modal
+        isOpen={resetOpen}
+        onClose={() => {
+          if (!resetting) setResetOpen(false)
+        }}
+        title="Reset data lokal?"
+        description="Semua data di perangkat ini akan dihapus permanen."
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            Tugas, jadwal kuliah, sub-tugas, sesi fokus, akun, dan setelan akan dihapus.
+            Database lokal akan dibuat ulang seperti saat pertama kali memasang aplikasi.
+          </p>
+          <p className="text-sm text-warning-strong">
+            Tindakan ini tidak bisa dibatalkan. Data di perangkat lain tidak terpengaruh.
+          </p>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => setResetOpen(false)}
+              disabled={resetting}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              className="flex-1"
+              loading={resetting}
+              onClick={() => void handleResetLocalData()}
+            >
+              Ya, reset
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   )
 }

@@ -95,7 +95,7 @@ export function AccountSecurityScreen() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title="Akun & Keamanan" subtitle="Email, kata sandi, dan NIM" showBack />
 
       <div className="screen-scroll">

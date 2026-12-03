@@ -63,7 +63,7 @@ export function AppIntegrationsScreen() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title="Integrasi Aplikasi" subtitle="Kelola akun dan alat terhubung" showBack />
 
       <div className="screen-scroll">

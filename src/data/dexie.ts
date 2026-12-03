@@ -44,6 +44,10 @@ export class StudyPlanDB extends Dexie {
 
 export const db = new StudyPlanDB()
 
+// Bila database di-upgrade/dihapus dari tab lain, lepaskan koneksi agar tab ini
+// tidak memblokir proses tersebut. Tab akan memuat ulang skema saat dibuka lagi.
+db.on('versionchange', () => db.close())
+
 export async function initializeDefaultSettings(): Promise<void> {
   const existing = await db.settings.get('settings')
   if (!existing) {

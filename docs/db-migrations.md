@@ -25,6 +25,23 @@ dipakai dan perilakunya praktis sama dengan primary key `id`. Percobaan menaikka
 `version(2)` dengan primary key `id` dibatalkan karena melanggar batasan Dexie di atas dan
 membuat database pengguna lama gagal dibuka.
 
+## Pemulihan Otomatis
+
+Sejak rilis ini, `src/data/dbRecovery.ts` memeriksa database sekali sebelum React
+dirender (`src/main.tsx`). Bila muncul `UpgradeError`/`VersionError`/`SchemaError`:
+
+1. Data mentah dari semua object store dibaca lebih dulu dan disimpan sebagai
+   cadangan di `localStorage` dengan kunci `studyplan:db-recovery-backup`.
+2. Database lama dihapus, lalu dibuat ulang dengan skema terbaru.
+3. Data lama dimasukkan kembali per tabel (auto-migrasi). Bila pemulihan gagal,
+   database dibuat ulang dari nol agar aplikasi tidak berhenti di skeleton.
+4. Bila database tidak bisa dihapus (mis. masih dibuka tab lain), aplikasi
+   menampilkan layar kesalahan yang meminta pengguna menutup tab lain.
+
+Reset manual juga tersedia untuk pengguna di **Profil → Bantuan & Dukungan →
+Reset Data Lokal** (menghapus database + `auth-storage`, `settings-storage`,
+penanda notifikasi, dan cadangan pemulihan).
+
 ## Uji Bersih (Reset Database Lokal)
 
 Pengujian migrasi **wajib dimulai dari database yang sudah ada** (jangan dihapus) untuk

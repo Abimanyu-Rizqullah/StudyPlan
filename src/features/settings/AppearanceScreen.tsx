@@ -37,7 +37,7 @@ export function AppearanceScreen() {
   const selectedTheme = settings?.theme ?? 'system'
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title="Preferensi Tampilan" subtitle="Terang, gelap, atau ikuti sistem" showBack />
 
       <div className="screen-scroll">

@@ -12,8 +12,13 @@ interface MobileShellProps {
 }
 
 export function MobileShell({ children, hideNav = false }: MobileShellProps) {
+  // Tinggi shell harus TEPAT satu viewport, bukan `min-h-screen`. Kalau hanya
+  // `min-height`, container ikut membesar mengikuti konten sehingga `main`
+  // (`flex-1`) menjadi setinggi konten dan `overflow-y-auto`-nya tidak pernah
+  // aktif — scroll pun jatuh ke dokumen/jendela browser. `h-full` mengambil
+  // sisa tinggi dari SafeAreaProvider (`h-dvh`, inset sudah dikurangi).
   const shellStyles = cn(
-    'min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]',
+    'h-full bg-[var(--color-bg)] text-[var(--color-text)]',
     'max-w-[480px] mx-auto relative',
     'overflow-hidden'
   )
@@ -21,8 +26,8 @@ export function MobileShell({ children, hideNav = false }: MobileShellProps) {
   return (
     <SafeAreaProvider>
       <div className={shellStyles}>
-        <div className="flex flex-col min-h-screen">
-          <main id="app-scroll" className="flex-1 overflow-y-auto">
+        <div className="flex h-full flex-col">
+          <main id="app-scroll" className="min-h-0 flex-1 overflow-y-auto">
             {children || <Outlet />}
           </main>
           {!hideNav && <BottomNav />}

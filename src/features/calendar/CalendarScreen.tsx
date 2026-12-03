@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Badge, Button, Card, EmptyState, Skeleton, SkeletonRow } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, LoadError, Skeleton, SkeletonRow } from '../../components/ui'
 import { ScreenHeader } from '../../components/layout'
 import { Calendar as CalendarIcon, FileUp, GraduationCap, ChevronRight, Plus } from 'lucide-react'
 import { addMonths, format, isSameMonth, subMonths } from 'date-fns'
@@ -32,6 +32,8 @@ export function CalendarScreen() {
   const [courses, setCourses] = useState<Course[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [importOpen, setImportOpen] = useState(false)
@@ -64,21 +66,34 @@ export function CalendarScreen() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([courseRepo.getAll(), taskRepo.getAll()]).then(([allCourses, allTasks]) => {
-      if (cancelled) return
-      setCourses(allCourses)
-      setTasks(allTasks)
-      setLoading(false)
-    })
+
+    const load = async () => {
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const [allCourses, allTasks] = await Promise.all([courseRepo.getAll(), taskRepo.getAll()])
+        if (cancelled) return
+        setCourses(allCourses)
+        setTasks(allTasks)
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat kalender.', error)
+        setLoadFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void load()
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   // Skeleton konsisten dengan layar Tugas selama data lokal dimuat.
   if (loading) {
     return (
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-full">
         <ScreenHeader title="Jadwal & Kalender" subtitle="Memuat jadwal..." />
         <div className="screen-scroll">
           <Card>
@@ -103,6 +118,17 @@ export function CalendarScreen() {
     const [allCourses, allTasks] = await Promise.all([courseRepo.getAll(), taskRepo.getAll()])
     setCourses(allCourses)
     setTasks(allTasks)
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="flex flex-col min-h-full">
+        <ScreenHeader title="Jadwal & Kalender" subtitle="Gagal memuat jadwal" />
+        <div className="screen-scroll">
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
+        </div>
+      </div>
+    )
   }
 
   const agenda = buildAgenda(courses, tasks, selectedDate)
@@ -136,7 +162,7 @@ export function CalendarScreen() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <ScreenHeader title="Jadwal & Kalender" subtitle="Kelola kuliah, praktikum & tenggat" />
 
       <div className="screen-scroll">

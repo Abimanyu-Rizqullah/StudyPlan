@@ -15,7 +15,7 @@ export function NotificationsAlarmsScreen() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <ScreenHeader title="Notifikasi & Alarm" subtitle="Kelola preferensi notifikasi" showBack />
 
       <div className="screen-scroll">

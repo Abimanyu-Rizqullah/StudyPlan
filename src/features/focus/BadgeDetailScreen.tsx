@@ -29,7 +29,7 @@ export function BadgeDetailScreen() {
   const unlocked = badge?.unlocked ?? false
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader
         title="Detail Lencana"
         subtitle="Pencapaian belajar"

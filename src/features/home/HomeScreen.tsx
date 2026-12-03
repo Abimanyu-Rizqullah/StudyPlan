@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FAB } from '../../components/layout'
-import { Button, Skeleton, SkeletonRow } from '../../components/ui'
+import { Button, LoadError, Skeleton, SkeletonRow } from '../../components/ui'
 import { useAuthStore, useAlarmStore, useReminderStore } from '../../state'
 import { courseRepo, taskRepo } from '../../data/repositories'
 import { buildInAppNotifications } from '../../lib/reminders'
@@ -38,6 +38,8 @@ export function HomeScreen() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [courseNames, setCourseNames] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [permissionHint, setPermissionHint] = useState<boolean>(() => {
     const permission = getNotificationPermission()
     return permission === 'denied' || permission === 'default'
@@ -45,16 +47,29 @@ export function HomeScreen() {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([taskRepo.getAll(), courseRepo.getAll()]).then(([allTasks, courses]) => {
-      if (cancelled) return
-      setTasks(allTasks)
-      setCourseNames(Object.fromEntries(courses.map((c) => [c.id, c.name])))
-      setLoading(false)
-    })
+
+    const load = async () => {
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const [allTasks, courses] = await Promise.all([taskRepo.getAll(), courseRepo.getAll()])
+        if (cancelled) return
+        setTasks(allTasks)
+        setCourseNames(Object.fromEntries(courses.map((c) => [c.id, c.name])))
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat data beranda.', error)
+        setLoadFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    void load()
     return () => {
       cancelled = true
     }
-  }, [user?.id])
+  }, [user?.id, reloadKey])
 
   const notifications = useMemo(() => toLocalNotifications(tasks), [tasks])
   const unreadCount = useMemo(
@@ -68,7 +83,7 @@ export function HomeScreen() {
     permissionHint && getNotificationPermission() !== 'granted' && unreadCount > 0
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <GreetingHeader
         notifications={notifications}
         unreadCount={unreadCount}
@@ -126,6 +141,8 @@ export function HomeScreen() {
             <SkeletonRow />
             <SkeletonRow />
           </div>
+        ) : loadFailed ? (
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
         ) : (
           <>
             <GamificationWidget />

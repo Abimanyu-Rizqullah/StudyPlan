@@ -175,18 +175,26 @@ export const useAuthStore = create<AuthState>()(
 
       checkSession: async () => {
         set({ isLoading: true })
-        const { user } = get()
-        if (user) {
-          const freshUser = await userRepo.getById(user.id)
-          if (freshUser) {
-            set({ user: freshUser, isAuthenticated: true })
+        try {
+          const { user } = get()
+          if (user) {
+            const freshUser = await userRepo.getById(user.id)
+            if (freshUser) {
+              set({ user: freshUser, isAuthenticated: true })
+            } else {
+              set({ user: null, isAuthenticated: false })
+            }
           } else {
-            set({ user: null, isAuthenticated: false })
+            set({ isAuthenticated: false })
           }
-        } else {
-          set({ isAuthenticated: false })
+        } catch (error) {
+          // Jangan biarkan sesi "menggantung": bila database tidak terbaca,
+          // anggap belum masuk agar pengguna tetap bisa mencapai layar login.
+          console.error('[StudyPlan] Gagal memeriksa sesi.', error)
+          set({ user: null, isAuthenticated: false })
+        } finally {
+          set({ isLoading: false })
         }
-        set({ isLoading: false })
       },
 
       refreshUser: async () => {

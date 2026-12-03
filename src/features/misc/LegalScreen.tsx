@@ -54,7 +54,7 @@ export function LegalScreen({ kind }: LegalScreenProps) {
   const sections = isPrivacy ? privacySections : termsSections
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader
         title={isPrivacy ? 'Kebijakan Privasi' : 'Syarat & Ketentuan'}
         subtitle="Terakhir diperbarui: 1 Desember 2026"

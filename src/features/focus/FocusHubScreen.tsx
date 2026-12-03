@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ScreenHeader } from '../../components/layout'
-import { Card, Skeleton, SkeletonRow } from '../../components/ui'
+import { Card, LoadError, Skeleton, SkeletonRow } from '../../components/ui'
 import { focusRepo, taskRepo } from '../../data/repositories'
 import { useAuthStore } from '../../state'
 import { ROUTES } from '../../constants/routes'
@@ -36,21 +36,34 @@ export function FocusHubScreen() {
   const [sessions, setSessions] = useState<FocusSession[]>([])
   const [selectedTaskId, setSelectedTaskId] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
 
-    Promise.all([taskRepo.getAll(), focusRepo.getAll()]).then(([allTasks, allSessions]) => {
-      if (cancelled) return
-      setTasks(allTasks)
-      setSessions(allSessions)
-      setLoading(false)
-    })
+    const load = async () => {
+      setLoading(true)
+      setLoadFailed(false)
+      try {
+        const [allTasks, allSessions] = await Promise.all([taskRepo.getAll(), focusRepo.getAll()])
+        if (cancelled) return
+        setTasks(allTasks)
+        setSessions(allSessions)
+      } catch (error) {
+        if (cancelled) return
+        console.error('[StudyPlan] Gagal memuat statistik fokus.', error)
+        setLoadFailed(true)
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
 
+    void load()
     return () => {
       cancelled = true
     }
-  }, [user?.id])
+  }, [user?.id, reloadKey])
 
   const activeTasks = useMemo(
     () =>
@@ -85,7 +98,7 @@ export function FocusHubScreen() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-full flex-col">
         <ScreenHeader title="Fokus" subtitle="Memuat statistik..." />
         <div className="screen-scroll">
           <Skeleton className="h-28 w-full rounded-card" />
@@ -101,8 +114,19 @@ export function FocusHubScreen() {
     )
   }
 
+  if (loadFailed) {
+    return (
+      <div className="flex min-h-full flex-col">
+        <ScreenHeader title="Fokus" subtitle="Gagal memuat statistik" />
+        <div className="screen-scroll">
+          <LoadError onRetry={() => setReloadKey((key) => key + 1)} />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title="Fokus" subtitle="Gamifikasi & Statistik Produktivitas" />
 
       <div className="screen-scroll">

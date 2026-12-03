@@ -25,7 +25,7 @@ export function PlaceholderScreen({
   children,
 }: PlaceholderScreenProps) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title={title} subtitle={subtitle} showBack backPath={backPath} />
 
       <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">

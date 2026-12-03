@@ -247,7 +247,7 @@ export function StudyFocusPreferencesScreen() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-full flex-col">
       <ScreenHeader title="Preferensi Belajar & Fokus" subtitle="Pomodoro dan aplikasi" showBack />
 
       <div className="screen-scroll">
