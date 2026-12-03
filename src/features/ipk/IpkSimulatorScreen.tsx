@@ -535,7 +535,7 @@ export function IpkSimulatorScreen() {
             </Card>
 
             {/* Aksi simpan */}
-            <div className="sticky bottom-0 border-t border-gray-100 bg-surface/95 px-4 py-4 backdrop-blur-sm safe-bottom -mx-4 dark:border-gray-800">
+            <div className="sticky bottom-0 border-t border-gray-100 bg-surface/95 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] backdrop-blur-sm -mx-4 dark:border-gray-800">
               <div className="flex gap-2">
                 {currentId ? (
                   <Button

@@ -985,7 +985,7 @@ export function TaskFormScreen() {
         </Card>
 
         {/* Sticky CTA */}
-        <div className="sticky bottom-0 bg-surface/95 backdrop-blur-sm border-t border-gray-100 dark:border-gray-800 px-4 py-4 safe-bottom -mx-4">
+        <div className="sticky bottom-0 bg-surface/95 backdrop-blur-sm border-t border-gray-100 dark:border-gray-800 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] -mx-4">
           <Button
             onClick={() => void handleSave()}
             className="w-full"

@@ -30,7 +30,10 @@ export const ScreenHeader = forwardRef<HTMLDivElement, ScreenHeaderProps>(
         ref={ref}
         className={cn(
           'sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800',
-          'px-4 py-3 safe-top',
+          // Safe-area atas sudah ditangani SafeAreaProvider di level shell.
+          // Jangan pakai utilitas `safe-top` di sini: `padding-top: env(...)` akan
+          // menimpa padding dari `py-*` dan membuat header tampak mepet ke atas.
+          'px-4 pt-4 pb-4',
           className
         )}
       >
@@ -47,7 +50,7 @@ export const ScreenHeader = forwardRef<HTMLDivElement, ScreenHeaderProps>(
                 <ChevronLeft size={24} />
               </Button>
             )}
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 space-y-1">
               <h1 className="text-heading font-bold text-text truncate">{title}</h1>
               {subtitle && (
                 <p className="text-metadata text-gray-500 dark:text-gray-400 truncate">

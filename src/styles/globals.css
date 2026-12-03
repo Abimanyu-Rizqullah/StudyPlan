@@ -71,6 +71,11 @@
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
+    /* Jaring pengaman: kontainer ini memakai `overflow-y-auto`, sehingga `overflow-x`
+       otomatis menjadi `auto`. Tanpa guard, satu elemen yang sedikit lebih lebar
+       dari shell (mis. kartu SyncPill) membuat pengguna bisa menggeser halaman ke
+       samping. `clip` mencegah scroll horizontal tanpa membuat sumbu-y berubah. */
+    overflow-x: clip;
   }
 
   .screen-scroll {

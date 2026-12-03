@@ -1,6 +1,6 @@
 // Service Worker for StudyPlan PWA
 // Naikkan versi cache setiap rilis agar perangkat mengunduh SW & aset baru.
-const CACHE_NAME = 'studyplan-v7'
+const CACHE_NAME = 'studyplan-v8'
 
 // Path ditulis relatif terhadap scope service worker (mis. /StudyPlan/ saat
 // di-host di GitHub Pages) agar aset tetap ketemu walau dilayani dari sub-path.

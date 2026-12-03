@@ -221,7 +221,7 @@ export function FocusSessionScreen() {
   return (
     <div className="dark flex flex-col min-h-full bg-[var(--color-bg)] text-[var(--color-text)]">
       {/* Header: Kerja Mendalam + toggle suara */}
-      <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 py-3 safe-top flex items-center gap-2">
+      <div className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 pt-4 pb-4 flex items-center gap-2">
         <Button variant="ghost" size="icon" onClick={handleExitRequest} aria-label={COPY.focus.exit}>
           <X size={24} />
         </Button>

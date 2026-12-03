@@ -64,9 +64,9 @@ export function GreetingHeader({ notifications, unreadCount, onNotificationsOpen
   const initial = (user?.name?.trim()?.[0] ?? 'M').toUpperCase()
 
   return (
-    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 py-3 safe-top">
+    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-gray-100 dark:border-gray-800 px-4 pt-4 pb-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 space-y-1">
           <h1 className="text-heading font-bold text-text truncate">
             {greeting}, {firstName}
           </h1>

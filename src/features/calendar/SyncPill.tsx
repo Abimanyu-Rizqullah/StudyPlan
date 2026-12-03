@@ -39,7 +39,10 @@ export function SyncPill({ connected = true, syncing = false, lastSyncedAt, onSy
         onClick={onSync}
         disabled={syncing}
         className={cn(
-          'flex-1 bg-surface rounded-card-lg shadow-card p-4',
+          // `min-w-0` wajib: sebagai flex item, tombol ini menolak menyusut di bawah
+          // lebar minimum kontennya (ikon + badge "Terhubung"), sehingga kartu jadi
+          // lebih lebar dari shell dan halaman bisa digeser ke samping.
+          'min-w-0 flex-1 overflow-hidden bg-surface rounded-card-lg shadow-card p-4',
           'flex items-center gap-3 text-left transition-all duration-100 active:scale-[0.98]',
           'focus:outline-none focus:ring-2 focus:ring-primary/30',
           syncing && 'opacity-70',
